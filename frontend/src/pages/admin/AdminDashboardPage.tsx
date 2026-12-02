@@ -14,6 +14,7 @@ import {
   Calendar,
   Send,
   Plus,
+  Wallet,
 } from 'lucide-react';
 
 export const AdminDashboardPage: React.FC = () => {
@@ -202,6 +203,14 @@ export const AdminDashboardPage: React.FC = () => {
               <Users className="w-4 h-4 text-aquatic-accent" />
               Data Pelanggan
             </button>
+
+            <Link
+              to="/admin/finance"
+              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-medium transition-colors hover:bg-slate-800/60"
+            >
+              <Wallet className="w-4 h-4 text-aquatic-accent" />
+              Keuangan
+            </Link>
           </nav>
         </div>
 
