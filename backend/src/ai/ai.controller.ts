@@ -2,6 +2,7 @@ import {
   Controller,
   Post,
   Get,
+  Query,
   UseGuards,
   Request,
   UseInterceptors,
@@ -41,5 +42,24 @@ export class AiController {
   @ApiOperation({ summary: 'Get AI inspection stats and disease occurrences (Admin)' })
   async getStats() {
     return this.aiService.getAdminStats();
+  }
+}
+
+@ApiTags('ai')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard)
+@Controller('ai/fish-counter')
+export class FishCounterController {
+  constructor(private readonly aiService: AiService) {}
+
+  @Post('count')
+  @ApiOperation({ summary: 'Count fish in an uploaded aquarium or bucket photo using OpenCV CV' })
+  @ApiConsumes('multipart/form-data')
+  @UseInterceptors(FileInterceptor('file'))
+  async countFish(
+    @UploadedFile() file: Express.Multer.File,
+    @Query('sensitivity') sensitivity?: string,
+  ) {
+    return this.aiService.countFish(file, sensitivity);
   }
 }

@@ -36,7 +36,8 @@ export const App: React.FC = () => {
         <Route path="/orders" element={<MyOrdersPage />} />
         <Route path="/orders/:id" element={<OrderDetailPage />} />
         <Route path="/guppy-care" element={<GuppyCarePage />} />
-        <Route path="/ai-health" element={<AiHealthCheckPage />} />
+        <Route path="/ai-health" element={<AiHealthCheckPage defaultMode="health" />} />
+        <Route path="/ai-counter" element={<AiHealthCheckPage defaultMode="counter" />} />
 
         {/* Authentication Routes */}
         <Route path="/login" element={<LoginPage />} />

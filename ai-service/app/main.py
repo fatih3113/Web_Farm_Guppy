@@ -1,6 +1,7 @@
-from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi import FastAPI, UploadFile, File, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from app.model import engine
+from app.fish_counter import fish_counter
 from app.dataset_config import GUPPY_HEALTH_CLASSES, CLASS_SYMPTOMS, CLASS_RECOMMENDATIONS
 
 app = FastAPI(
@@ -53,6 +54,26 @@ async def predict_guppy_health(file: UploadFile = File(...)):
 
     result = engine.predict(image_bytes)
     return result
+
+@app.post("/count-fish")
+async def count_fish_in_image(
+    file: UploadFile = File(...),
+    sensitivity: str = Query("medium", regex="^(low|medium|high)$"),
+):
+    if file.content_type not in ["image/jpeg", "image/png", "image/webp"]:
+        raise HTTPException(
+            status_code=400,
+            detail="Format file tidak didukung. Harap upload gambar berekstensi JPEG, PNG, atau WebP.",
+        )
+
+    image_bytes = await file.read()
+    if len(image_bytes) > 10 * 1024 * 1024:
+        raise HTTPException(
+            status_code=400,
+            detail="Ukuran gambar maksimal adalah 10 MB.",
+        )
+
+    return fish_counter.count(image_bytes, sensitivity=sensitivity)
 
 if __name__ == "__main__":
     import uvicorn

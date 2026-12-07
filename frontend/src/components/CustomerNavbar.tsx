@@ -48,6 +48,9 @@ export const CustomerNavbar: React.FC<NavbarProps> = ({ cartCount = 0 }) => {
             <Activity className="w-4 h-4 text-coral" />
             Cek Kesehatan AI
           </Link>
+          <Link to="/ai-counter" className={isActive('/ai-counter')}>
+            Hitung Ikan AI
+          </Link>
           <Link to="/guppy-care" className={isActive('/guppy-care')}>
             Perawatan &amp; DOA
           </Link>

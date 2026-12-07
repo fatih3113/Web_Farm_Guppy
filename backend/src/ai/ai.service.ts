@@ -115,4 +115,42 @@ export class AiService {
       })),
     };
   }
+
+  async countFish(file: Express.Multer.File, sensitivity = 'medium') {
+    if (!file) {
+      throw new BadRequestException('File gambar ikan wajib diupload');
+    }
+
+    const allowedSensitivity = ['low', 'medium', 'high'].includes(sensitivity)
+      ? sensitivity
+      : 'medium';
+
+    try {
+      const formData = new FormData();
+      formData.append('file', file.buffer, {
+        filename: file.originalname,
+        contentType: file.mimetype,
+      });
+
+      const response = await axios.post(
+        `${this.aiServiceUrl}/count-fish?sensitivity=${allowedSensitivity}`,
+        formData,
+        {
+          headers: {
+            ...formData.getHeaders(),
+          },
+          timeout: 20000,
+        },
+      );
+
+      return response.data;
+    } catch (err: any) {
+      this.logger.error(`Failed to connect to FastAPI Fish Counter: ${err.message}`);
+      return {
+        status: 'AI_SERVICE_OFFLINE',
+        fish_count: 0,
+        message: 'Layanan AI Service FastAPI sedang offline atau tidak dapat dijangkau.',
+      };
+    }
+  }
 }
