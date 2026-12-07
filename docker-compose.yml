@@ -1,66 +1,183 @@
-version: '3.8'
+version: '3.9'
+
+# ─────────────────────────────────────────────────────────────────────────────
+# GuppyHub — Full-Stack Docker Compose
+#
+# Services:
+#   postgres     → PostgreSQL 16 database
+#   redis        → Redis 7 (BullMQ queues)
+#   backend      → NestJS REST API  :4000
+#   ai-service   → FastAPI CV service :8000
+#   frontend     → React/Vite via nginx :80
+#
+# Quick start:
+#   1. cp .env.example .env  (fill in real API keys)
+#   2. docker compose up -d
+#   3. docker compose exec backend npx prisma db push
+#   4. docker compose exec backend node -e "require('./dist/src/prisma/seed')"
+#      OR: docker compose exec backend npx ts-node prisma/seed.ts
+#
+# Teardown (keeps volumes):  docker compose down
+# Teardown (wipe DB):        docker compose down -v
+# ─────────────────────────────────────────────────────────────────────────────
+
+x-common-env: &common-env
+  TZ: Asia/Jakarta
 
 services:
+
+  # ───────────────────────────────────────────
+  # PostgreSQL 16
+  # ───────────────────────────────────────────
   postgres:
     image: postgres:16-alpine
     container_name: guppyhub-postgres
-    restart: always
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgrespassword
-      POSTGRES_DB: guppyhub
+      <<: *common-env
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgrespassword}
+      POSTGRES_DB: ${POSTGRES_DB:-guppyhub}
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5433}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-guppyhub}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - guppyhub-net
 
+  # ───────────────────────────────────────────
+  # Redis 7 (BullMQ)
+  # ───────────────────────────────────────────
   redis:
     image: redis:7-alpine
     container_name: guppyhub-redis
-    restart: always
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    environment:
+      <<: *common-env
     ports:
-      - "6379:6379"
+      - "${REDIS_PORT:-6379}:6379"
     volumes:
       - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    networks:
+      - guppyhub-net
 
+  # ───────────────────────────────────────────
+  # NestJS Backend
+  # ───────────────────────────────────────────
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
+    image: guppyhub-backend:latest
     container_name: guppyhub-backend
-    restart: always
+    restart: unless-stopped
+    env_file:
+      - .env
     environment:
-      DATABASE_URL: "postgresql://postgres:postgrespassword@postgres:5432/guppyhub?schema=public"
-      REDIS_HOST: "redis"
-      REDIS_PORT: 6379
-      AI_SERVICE_URL: "http://ai-service:8000"
+      <<: *common-env
+      NODE_ENV: production
       PORT: 4000
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgrespassword}@postgres:5432/${POSTGRES_DB:-guppyhub}?schema=public"
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      AI_SERVICE_URL: "http://ai-service:8000"
     ports:
-      - "4000:4000"
+      - "${BACKEND_PORT:-4000}:4000"
+    volumes:
+      # Persist uploaded files outside the container
+      - uploads_data:/app/uploads
     depends_on:
-      - postgres
-      - redis
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:4000/api/v1/health || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+    networks:
+      - guppyhub-net
 
+  # ───────────────────────────────────────────
+  # FastAPI AI Service
+  # ───────────────────────────────────────────
   ai-service:
     build:
       context: ./ai-service
       dockerfile: Dockerfile
+    image: guppyhub-ai-service:latest
     container_name: guppyhub-ai-service
-    restart: always
+    restart: unless-stopped
+    environment:
+      <<: *common-env
     ports:
-      - "8000:8000"
+      - "${AI_PORT:-8000}:8000"
+    volumes:
+      # Mount trained model weights here (host path → container)
+      - ./ai-service/models:/app/models:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8000/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    networks:
+      - guppyhub-net
 
+  # ───────────────────────────────────────────
+  # React Frontend (nginx)
+  # ───────────────────────────────────────────
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        # API calls go through nginx proxy to backend service
+        VITE_API_URL: ""
+    image: guppyhub-frontend:latest
     container_name: guppyhub-frontend
-    restart: always
+    restart: unless-stopped
+    environment:
+      <<: *common-env
     ports:
-      - "5173:80"
+      - "${FRONTEND_PORT:-80}:80"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
+    networks:
+      - guppyhub-net
 
+# ─────────────────────────────────────────────
+# Named volumes
+# ─────────────────────────────────────────────
 volumes:
   postgres_data:
+    name: guppyhub_postgres_data
   redis_data:
+    name: guppyhub_redis_data
+  uploads_data:
+    name: guppyhub_uploads
+
+# ─────────────────────────────────────────────
+# Internal bridge network
+# ─────────────────────────────────────────────
+networks:
+  guppyhub-net:
+    name: guppyhub-network
+    driver: bridge

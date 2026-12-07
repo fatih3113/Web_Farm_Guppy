@@ -11,6 +11,8 @@ import { WhatsappModule } from './whatsapp/whatsapp.module';
 import { AiModule } from './ai/ai.module';
 import { SocialModule } from './social/social.module';
 import { AdminModule } from './admin/admin.module';
+import { FinanceModule } from './finance/finance.module';
+
 
 @Module({
   imports: [
@@ -26,6 +28,7 @@ import { AdminModule } from './admin/admin.module';
     AiModule,
     SocialModule,
     AdminModule,
+    FinanceModule,
   ],
 })
 export class AppModule {}

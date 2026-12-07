@@ -2,17 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CustomerNavbar } from '../../components/CustomerNavbar';
 import { ProductCard } from '../../components/ProductCard';
+import { GuppyLogo } from '../../components/GuppyLogo';
 import { Product } from '../../types';
 import api from '../../services/api';
-import {
-  ShieldCheck,
-  PackageCheck,
-  HeartPulse,
-  Award,
-  ArrowRight,
-  Fish,
-  Sparkles,
-} from 'lucide-react';
+import { ArrowRight, ShieldCheck, Thermometer, Droplets, Activity } from 'lucide-react';
+
+const HERO_IMAGE =
+  'https://down-id.img.susercontent.com/file/id-11134207-822wl-mlqxvn3wrt385c';
 
 export const HomePage: React.FC = () => {
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
@@ -33,82 +29,112 @@ export const HomePage: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-aquatic-bg">
+    <div className="min-h-screen flex flex-col bg-pearl text-abyss">
       <CustomerNavbar />
 
-      {/* Hero Section — Editorial Art Direction */}
-      <section className="relative overflow-hidden bg-white border-b border-aquatic-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
+      {/* Hero Section — Editorial Breeder & Aquarium Specimen Showcase */}
+      <section className="bg-pearl-surface border-b border-abyss/15">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             {/* Left Narrative */}
             <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-aquatic-sand border border-aquatic-border text-xs font-semibold text-aquatic-ocean">
-                <Sparkles className="w-3.5 h-3.5 text-aquatic-accent" />
-                <span>Indukan Guppy Murni & Strain Grade Kontes</span>
+              <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.2em] text-coral">
+                <span className="w-8 h-[2px] bg-coral inline-block" />
+                <span>Galur Murni &amp; Strain Grade Kontes</span>
               </div>
 
-              <h1 className="font-heading font-extrabold text-4xl sm:text-5xl lg:text-6xl text-aquatic-navy tracking-tight leading-[1.15]">
-                Koleksi Strain Guppy Pilihan dengan Standar Perawatan Tertinggi.
+              <h1 className="font-heading font-extrabold text-4xl sm:text-5xl lg:text-[3.4rem] text-abyss tracking-tight leading-[1.1]">
+                Koleksi Guppy Pilihan dengan Standar Perawatan Aquarium Tertinggi.
               </h1>
 
-              <p className="text-base sm:text-lg text-aquatic-muted max-w-xl leading-relaxed">
-                GuppyHub menghadirkan spesimen ikan Guppy berkualitas tinggi dari galur murni pilihan.
-                Setiap ekor melewati masa karantina ketat, dikemas khusus dengan oksigen bergaransi hidup,
-                dan didukung teknologi diagnosa visual AI.
+              <p className="text-base sm:text-lg text-abyss-muted max-w-xl leading-relaxed">
+                Setiap indukan dan individu Guppy di GuppyHub diseleksi dari galur murni, melewati
+                karantina 7 hari, dikemas dengan oksigen medis murni bergaransi hidup, serta
+                didukung pemeriksaan kesehatan visual berbasis AI.
               </p>
 
-              <div className="flex flex-wrap items-center gap-4 pt-4">
+              <div className="flex flex-wrap items-center gap-4 pt-2">
                 <Link
                   to="/catalog"
-                  className="px-6 py-3.5 rounded-xl bg-aquatic-navy text-white font-heading font-semibold text-sm hover:bg-aquatic-ocean transition-all shadow-md flex items-center gap-2"
+                  className="px-6 py-3.5 rounded-xl bg-coral text-white font-heading font-bold text-sm hover:bg-coral-hover transition-colors flex items-center gap-2"
                 >
                   Jelajahi Katalog Ikan
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <Link
                   to="/ai-health"
-                  className="px-6 py-3.5 rounded-xl border border-aquatic-border text-aquatic-navy font-heading font-semibold text-sm hover:bg-aquatic-sand transition-all flex items-center gap-2"
+                  className="px-6 py-3.5 rounded-xl border border-abyss/25 text-abyss font-heading font-bold text-sm hover:bg-abyss-soft transition-colors flex items-center gap-2"
                 >
-                  <ShieldCheck className="w-4 h-4 text-aquatic-accent" />
+                  <ShieldCheck className="w-4 h-4 text-coral" />
                   Cek Kesehatan AI
                 </Link>
               </div>
 
-              {/* Trust Metric Badges */}
-              <div className="grid grid-cols-3 gap-6 pt-8 border-t border-aquatic-border max-w-lg">
+              {/* Breeder Trust Metrics */}
+              <div className="grid grid-cols-3 gap-6 pt-8 border-t border-abyss/15 max-w-lg">
                 <div>
-                  <div className="font-heading font-extrabold text-2xl text-aquatic-navy">100%</div>
-                  <div className="text-xs text-aquatic-muted mt-0.5">Garansi Ikan Hidup (DOA)</div>
+                  <div className="font-heading font-extrabold text-2xl text-abyss">
+                    100<span className="text-coral">%</span>
+                  </div>
+                  <div className="text-xs text-abyss-muted mt-0.5 font-medium">
+                    Garansi Ikan Hidup (DOA)
+                  </div>
                 </div>
                 <div>
-                  <div className="font-heading font-extrabold text-2xl text-aquatic-navy">7 Hari</div>
-                  <div className="text-xs text-aquatic-muted mt-0.5">Karantina & Aklimatisasi</div>
+                  <div className="font-heading font-extrabold text-2xl text-abyss">7 Hari</div>
+                  <div className="text-xs text-abyss-muted mt-0.5 font-medium">
+                    Karantina &amp; Aklimatisasi
+                  </div>
                 </div>
                 <div>
-                  <div className="font-heading font-extrabold text-2xl text-aquatic-navy">Pure Line</div>
-                  <div className="text-xs text-aquatic-muted mt-0.5">Genetik Terpelihara</div>
+                  <div className="font-heading font-extrabold text-2xl text-abyss">Pure Line</div>
+                  <div className="text-xs text-abyss-muted mt-0.5 font-medium">
+                    Genetik Terpelihara
+                  </div>
                 </div>
               </div>
             </div>
 
-            {/* Right Hero Image Frame */}
-            <div className="lg:col-span-5 relative">
-              <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white aspect-[4/5] bg-aquatic-navy">
-                <img
-                  src="https://images.unsplash.com/photo-1522069169874-c58ec4b76be5?auto=format&fit=crop&w=1000&q=85"
-                  alt="Albino Full Red Guppy Showcase"
-                  className="w-full h-full object-cover object-center"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-aquatic-navy/80 via-transparent to-transparent flex flex-col justify-end p-8 text-white">
-                  <span className="text-xs font-semibold text-aquatic-accent tracking-widest uppercase">
-                    Featured Strain
-                  </span>
-                  <h3 className="font-heading font-bold text-xl mt-1">
-                    Albino Full Red (AFR) Champion Line
-                  </h3>
-                  <p className="text-xs text-slate-200 mt-1">
-                    Gradasi warna merah merata, dorsal tegak, dan sirip ekor delta simetris.
-                  </p>
+            {/* Right Specimen Frame */}
+            <div className="lg:col-span-5">
+              <div className="rounded-2xl overflow-hidden border-2 border-abyss bg-abyss">
+                <div className="aspect-[4/4] relative overflow-hidden">
+                  <img
+                    src={HERO_IMAGE}
+                    alt="Albino Full Red Guppy"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover object-center"
+                  />
+                  <div className="absolute top-4 left-4 bg-abyss/90 text-white text-[11px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-md border border-white/15">
+                    Spesimen Unggulan
+                  </div>
+                </div>
+
+                {/* Aquarium Spec Strip */}
+                <div className="p-6 text-white space-y-4">
+                  <div>
+                    <div className="text-[11px] font-bold uppercase tracking-widest text-coral">
+                      Albino Full Red (AFR)
+                    </div>
+                    <p className="text-xs text-white/80 mt-1 leading-relaxed">
+                      Gradasi merah solid menyeluruh hingga kepala, dorsal tegak, dan ekor delta simetris.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 pt-3 border-t border-white/15 text-[11px]">
+                    <div className="flex items-center gap-1.5 text-white/90">
+                      <Droplets className="w-3.5 h-3.5 text-coral shrink-0" />
+                      <span>pH 6.8–7.4</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-white/90">
+                      <Thermometer className="w-3.5 h-3.5 text-coral shrink-0" />
+                      <span>26–28 °C</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-white/90">
+                      <Activity className="w-3.5 h-3.5 text-coral shrink-0" />
+                      <span>Delta Tail</span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -116,43 +142,43 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* Value Pillars Section */}
-      <section className="py-16 bg-aquatic-bg border-b border-aquatic-border">
+      {/* Breeder Standards Index (Editorial 01 / 02 / 03 — No generic SaaS icon boxes) */}
+      <section className="py-16 bg-pearl border-b border-abyss/15">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="bg-white p-8 rounded-2xl border border-aquatic-border space-y-3">
-              <div className="w-12 h-12 rounded-xl bg-aquatic-sand flex items-center justify-center text-aquatic-ocean">
-                <PackageCheck className="w-6 h-6 text-aquatic-accent" />
+            <div className="bg-pearl-surface p-7 rounded-2xl border border-abyss/15 border-t-4 border-t-abyss space-y-2.5">
+              <div className="font-heading font-extrabold text-xs tracking-widest text-coral uppercase">
+                01 / Pengiriman Fauna Hidup
               </div>
-              <h3 className="font-heading font-bold text-lg text-aquatic-navy">
-                Pengiriman Ikan Hidup Khusus
+              <h3 className="font-heading font-bold text-lg text-abyss">
+                Kemasan Oksigen Medis &amp; Validasi Rute
               </h3>
-              <p className="text-sm text-aquatic-muted leading-relaxed">
-                Dikemas menggunakan box styrofoam padat beroksigen murni dengan validasi waktu transit kota tujuan demi keselamatan fauna.
+              <p className="text-sm text-abyss-muted leading-relaxed">
+                Box styrofoam berinsulasi dengan oksigen murni serta validasi durasi transit kota tujuan agar ikan tiba bugar.
               </p>
             </div>
 
-            <div className="bg-white p-8 rounded-2xl border border-aquatic-border space-y-3">
-              <div className="w-12 h-12 rounded-xl bg-aquatic-sand flex items-center justify-center text-aquatic-ocean">
-                <HeartPulse className="w-6 h-6 text-aquatic-accent" />
+            <div className="bg-pearl-surface p-7 rounded-2xl border border-abyss/15 border-t-4 border-t-coral space-y-2.5">
+              <div className="font-heading font-extrabold text-xs tracking-widest text-coral uppercase">
+                02 / Inspeksi Kesehatan Visual
               </div>
-              <h3 className="font-heading font-bold text-lg text-aquatic-navy">
-                AI Health Screening
+              <h3 className="font-heading font-bold text-lg text-abyss">
+                AI Health Screening Sirip &amp; Sisik
               </h3>
-              <p className="text-sm text-aquatic-muted leading-relaxed">
-                Layanan computer vision untuk membantu mendeteksi indikasi visual penyakit seperti Fin Rot, Ich, dan jamur pada ikan Anda.
+              <p className="text-sm text-abyss-muted leading-relaxed">
+                Deteksi dini indikasi Fin Rot, White Spot (Ich), maupun jamur sisik dari foto akuarium Anda beserta saran karantina.
               </p>
             </div>
 
-            <div className="bg-white p-8 rounded-2xl border border-aquatic-border space-y-3">
-              <div className="w-12 h-12 rounded-xl bg-aquatic-sand flex items-center justify-center text-aquatic-ocean">
-                <Award className="w-6 h-6 text-aquatic-accent" />
+            <div className="bg-pearl-surface p-7 rounded-2xl border border-abyss/15 border-t-4 border-t-abyss space-y-2.5">
+              <div className="font-heading font-extrabold text-xs tracking-widest text-coral uppercase">
+                03 / Transparansi Spesimen
               </div>
-              <h3 className="font-heading font-bold text-lg text-aquatic-navy">
-                Spesimen Pilihan Farm
+              <h3 className="font-heading font-bold text-lg text-abyss">
+                Foto Asli Tank Farm Tanpa Manipulasi
               </h3>
-              <p className="text-sm text-aquatic-muted leading-relaxed">
-                Tersedia pilihan pair, trio, maupun individu unik yang difoto secara asli tanpa manipulasi warna yang menyesatkan.
+              <p className="text-sm text-abyss-muted leading-relaxed">
+                Tersedia format Pair, Trio, dan Individu Unik (WYSIWYG) dengan pencahayaan akuarium natural tanpa filter berlebihan.
               </p>
             </div>
           </div>
@@ -160,30 +186,30 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Featured Collection Section */}
-      <section className="py-20 bg-white">
+      <section className="py-20 bg-pearl-surface">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 pb-6 border-b border-abyss/15">
             <div>
-              <span className="text-xs font-semibold uppercase tracking-widest text-aquatic-ocean">
+              <span className="text-xs font-bold uppercase tracking-[0.2em] text-coral">
                 Katalog Unggulan
               </span>
-              <h2 className="font-heading font-extrabold text-3xl text-aquatic-navy mt-1">
+              <h2 className="font-heading font-extrabold text-3xl text-abyss mt-1">
                 Koleksi Strain Guppy Terbaru
               </h2>
             </div>
             <Link
               to="/catalog"
-              className="mt-4 md:mt-0 text-sm font-semibold text-aquatic-ocean hover:text-aquatic-navy flex items-center gap-1.5 transition-colors"
+              className="mt-4 md:mt-0 text-sm font-bold text-abyss hover:text-coral flex items-center gap-1.5 transition-colors"
             >
               Lihat Semua Koleksi
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 text-coral" />
             </Link>
           </div>
 
           {loading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {[1, 2, 3, 4].map((n) => (
-                <div key={n} className="h-80 bg-aquatic-sand rounded-2xl animate-pulse" />
+                <div key={n} className="h-80 bg-abyss-soft rounded-2xl animate-pulse" />
               ))}
             </div>
           ) : (
@@ -196,53 +222,86 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* AI Guppy Health Teaser Banner */}
-      <section className="py-16 bg-aquatic-navy text-white">
+      {/* AI Guppy Health Lab Section */}
+      <section className="py-16 fish-scale-bg text-white border-t border-abyss">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-3xl bg-gradient-to-r from-aquatic-navy via-aquatic-ocean/40 to-aquatic-navy border border-aquatic-ocean/30 p-8 sm:p-12 flex flex-col md:flex-row items-center justify-between gap-8">
-            <div className="space-y-4 max-w-2xl">
-              <span className="px-3 py-1 rounded-full bg-aquatic-accent/20 text-aquatic-accent text-xs font-semibold uppercase tracking-wider">
-                Fitur Kesehatan Digital
-              </span>
-              <h3 className="font-heading font-extrabold text-2xl sm:text-3xl tracking-tight">
-                Deteksi Dini Kesehatan Ikan Guppy Anda dengan AI
+          <div className="rounded-2xl bg-abyss border border-white/15 p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-8 space-y-4">
+              <div className="text-xs font-bold uppercase tracking-[0.2em] text-coral">
+                Laboratorium Kesehatan Ikan AI
+              </div>
+              <h3 className="font-heading font-extrabold text-2xl sm:text-3xl tracking-tight text-white">
+                Deteksi Dini Penyakit Sirip &amp; Kulit Guppy Anda
               </h3>
-              <p className="text-sm text-slate-300 leading-relaxed">
-                Cukup unggah foto ikan Guppy Anda. Algoritma computer vision kami akan memeriksa indikasi visual Fin Rot, White Spot, atau infeksi sirip dan memberikan saran pertolongan pertama secara cepat.
+              <p className="text-sm text-white/75 leading-relaxed max-w-2xl">
+                Unggah foto ikan Guppy dari akuarium Anda. Sistem computer vision kami membantu
+                memeriksa gejala awal dan memberikan panduan tindakan karantina yang terukur.
               </p>
+              <div className="flex flex-wrap gap-2 pt-1 text-xs font-semibold">
+                <span className="px-3 py-1 rounded-md bg-white/10 text-white border border-white/15">
+                  Fin Rot (Busuk Sirip)
+                </span>
+                <span className="px-3 py-1 rounded-md bg-white/10 text-white border border-white/15">
+                  White Spot (Ich)
+                </span>
+                <span className="px-3 py-1 rounded-md bg-white/10 text-white border border-white/15">
+                  Velvet &amp; Jamur
+                </span>
+                <span className="px-3 py-1 rounded-md bg-white/10 text-white border border-white/15">
+                  Kondisi Sehat
+                </span>
+              </div>
             </div>
-            <Link
-              to="/ai-health"
-              className="px-6 py-3.5 rounded-xl bg-aquatic-accent text-aquatic-navy font-heading font-bold text-sm hover:bg-white transition-all shadow-lg whitespace-nowrap"
-            >
-              Coba Pemeriksaan AI Sekarang
-            </Link>
+
+            <div className="lg:col-span-4 flex lg:justify-end">
+              <Link
+                to="/ai-health"
+                className="px-6 py-4 rounded-xl bg-coral text-white font-heading font-bold text-sm hover:bg-coral-hover transition-colors whitespace-nowrap flex items-center gap-2"
+              >
+                Mulai Pemeriksaan AI
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="mt-auto bg-aquatic-navy text-slate-400 border-t border-slate-800 text-xs py-12">
+      <footer className="mt-auto bg-abyss text-white/70 border-t border-white/10 text-xs py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="space-y-3">
-            <div className="flex items-center gap-2 text-white font-heading font-bold text-lg">
-              <Fish className="w-5 h-5 text-aquatic-accent" />
-              GuppyHub
+            <div className="flex items-center gap-2.5 text-white font-heading font-extrabold text-lg">
+              <GuppyLogo className="w-8 h-6" variant="light" />
+              <span>
+                Guppy<span className="text-coral">Hub</span>
+              </span>
             </div>
-            <p className="text-slate-400 leading-relaxed">
-              Platform e-commerce dan manajemen bisnis ikan hias Guppy terpercaya di Indonesia.
+            <p className="text-white/65 leading-relaxed">
+              Platform e-commerce dan manajemen budidaya ikan hias Guppy galur murni di Indonesia.
             </p>
           </div>
           <div>
-            <h4 className="text-white font-semibold text-sm mb-3">Navigasi</h4>
+            <h4 className="text-white font-bold text-sm mb-3">Navigasi</h4>
             <ul className="space-y-2">
-              <li><Link to="/catalog" className="hover:text-white transition-colors">Katalog Ikan</Link></li>
-              <li><Link to="/ai-health" className="hover:text-white transition-colors">AI Health Detection</Link></li>
-              <li><Link to="/guppy-care" className="hover:text-white transition-colors">Panduan Perawatan</Link></li>
+              <li>
+                <Link to="/catalog" className="hover:text-coral transition-colors">
+                  Katalog Ikan
+                </Link>
+              </li>
+              <li>
+                <Link to="/ai-health" className="hover:text-coral transition-colors">
+                  Cek Kesehatan AI
+                </Link>
+              </li>
+              <li>
+                <Link to="/guppy-care" className="hover:text-coral transition-colors">
+                  Panduan Perawatan
+                </Link>
+              </li>
             </ul>
           </div>
           <div>
-            <h4 className="text-white font-semibold text-sm mb-3">Garansi & Pengiriman</h4>
+            <h4 className="text-white font-bold text-sm mb-3">Garansi &amp; Pengiriman</h4>
             <ul className="space-y-2">
               <li>Garansi 100% Dead on Arrival (DOA)</li>
               <li>Pengemasan Oksigen Medis Murni</li>
@@ -250,15 +309,16 @@ export const HomePage: React.FC = () => {
             </ul>
           </div>
           <div>
-            <h4 className="text-white font-semibold text-sm mb-3">Hubungi Farm</h4>
+            <h4 className="text-white font-bold text-sm mb-3">Hubungi Farm</h4>
             <p className="leading-relaxed">
-              WhatsApp Support: +62 812-3456-7890<br />
+              WhatsApp Support: +62 812-3456-7890
+              <br />
               Email: contact@guppyhub.id
             </p>
           </div>
         </div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 mt-8 border-t border-slate-800 text-center text-slate-500">
-          © {new Date().getFullYear()} GuppyHub. Hak Cipta Dilindungi Undang-Undang.
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 mt-8 border-t border-white/10 text-center text-white/50">
+          © {new Date().getFullYear()} GuppyHub. Seluruh Hak Cipta Dilindungi.
         </div>
       </footer>
     </div>

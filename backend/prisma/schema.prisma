@@ -59,6 +59,11 @@ enum PostStatus {
   CANCELLED
 }
 
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
 model User {
   id           String      @id @default(uuid())
   email        String      @unique
@@ -77,6 +82,7 @@ model User {
   aiAnalyses   AiAnalysis[]
   socialPosts  SocialPost[]
   auditLogs    AuditLog[]
+  financeTransactions FinanceTransaction[]
 
   @@map("users")
 }
@@ -384,4 +390,23 @@ model AuditLog {
   user      User?    @relation(fields: [userId], references: [id])
 
   @@map("audit_logs")
+}
+
+model FinanceTransaction {
+  id              String          @id @default(uuid())
+  type            TransactionType
+  category        String
+  amount          Decimal         @db.Decimal(14, 2)
+  description     String
+  note            String?         @db.Text
+  transactionDate DateTime        @db.Date @map("transaction_date")
+  createdById     String?         @map("created_by_id")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+
+  createdBy       User?           @relation(fields: [createdById], references: [id])
+
+  @@index([transactionDate])
+  @@index([type])
+  @@map("finance_transactions")
 }

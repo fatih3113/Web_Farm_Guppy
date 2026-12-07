@@ -1,8 +1,12 @@
 import { Injectable, Logger, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { $Enums } from '@prisma/client';
 import axios from 'axios';
 import * as FormData from 'form-data';
-import { HealthStatus } from '@prisma/client';
+
+/** Prisma HealthStatus enum alias */
+type HealthStatus = $Enums.HealthStatus;
+const HS = $Enums.HealthStatus;
 
 @Injectable()
 export class AiService {
@@ -33,7 +37,7 @@ export class AiService {
       const aiResult = response.data;
 
       // Handle unconfigured or real model inference
-      let predictedClass = HealthStatus.UNCERTAIN;
+      let predictedClass: HealthStatus = HS.UNCERTAIN;
       let confidenceScore = 0.0;
       let detectedSymptoms = 'Belum ada model aktif yang terhubung.';
       let recommendations = 'Ambil foto ikan dengan pencahayaan jelas untuk analisis visual.';

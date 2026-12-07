@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { CustomerNavbar } from '../../components/CustomerNavbar';
+import { GuppyLogo } from '../../components/GuppyLogo';
 import api from '../../services/api';
 import { useAuthStore } from '../../stores/authStore';
 import { Lock, Mail, AlertCircle } from 'lucide-react';
@@ -41,54 +42,57 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-aquatic-bg">
+    <div className="min-h-screen flex flex-col bg-pearl">
       <CustomerNavbar />
 
       <main className="flex-1 flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-white rounded-3xl border border-aquatic-border p-8 shadow-sm space-y-6">
-          <div className="text-center space-y-1">
-            <h1 className="font-heading font-extrabold text-2xl text-aquatic-navy">
-              Masuk ke GuppyHub
+        <div className="w-full max-w-md bg-pearl-surface rounded-2xl border border-abyss/15 p-8 space-y-6">
+          <div className="text-center space-y-2">
+            <div className="flex justify-center">
+              <GuppyLogo className="w-12 h-9" variant="dark" />
+            </div>
+            <h1 className="font-heading font-extrabold text-2xl text-abyss">
+              Masuk ke Guppy<span className="text-coral">Hub</span>
             </h1>
-            <p className="text-xs text-aquatic-muted">
+            <p className="text-xs text-abyss-muted">
               Kelola pesanan ikan Guppy, keranjang, dan riwayat kesehatan.
             </p>
           </div>
 
           {errorMsg && (
-            <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs font-semibold flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 flex-shrink-0" />
+            <div className="p-3.5 rounded-xl bg-coral-soft border border-coral/30 text-coral text-xs font-bold flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" />
               {errorMsg}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-aquatic-navy mb-1.5">Email</label>
+              <label className="block text-xs font-bold text-abyss mb-1.5">Email</label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-aquatic-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-abyss-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="nama@email.com"
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-aquatic-border text-xs focus:outline-none focus:border-aquatic-ocean text-aquatic-navy"
+                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-abyss/20 text-xs bg-pearl focus:outline-none focus:border-coral text-abyss"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-aquatic-navy mb-1.5">Password</label>
+              <label className="block text-xs font-bold text-abyss mb-1.5">Password</label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-aquatic-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-abyss-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-aquatic-border text-xs focus:outline-none focus:border-aquatic-ocean text-aquatic-navy"
+                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-abyss/20 text-xs bg-pearl focus:outline-none focus:border-coral text-abyss"
                 />
               </div>
             </div>
@@ -96,15 +100,15 @@ export const LoginPage: React.FC = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3.5 rounded-xl bg-aquatic-navy text-white hover:bg-aquatic-ocean font-heading font-bold text-xs transition-all shadow-md disabled:opacity-50"
+              className="w-full py-3.5 rounded-xl bg-coral text-white hover:bg-coral-hover font-heading font-bold text-xs transition-colors disabled:opacity-50"
             >
               {loading ? 'Memverifikasi Akun...' : 'Masuk'}
             </button>
           </form>
 
-          <div className="pt-4 border-t border-aquatic-border text-center text-xs text-aquatic-muted">
+          <div className="pt-4 border-t border-abyss/10 text-center text-xs text-abyss-muted">
             Belum punya akun?{' '}
-            <Link to="/register" className="font-semibold text-aquatic-ocean hover:underline">
+            <Link to="/register" className="font-bold text-coral hover:underline">
               Daftar Sekarang
             </Link>
           </div>
