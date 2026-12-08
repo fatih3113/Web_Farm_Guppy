@@ -7,6 +7,8 @@ import torchvision.transforms as transforms
 from app.dataset_config import GUPPY_HEALTH_CLASSES, CLASS_SYMPTOMS, CLASS_RECOMMENDATIONS
 
 MODEL_PATH = os.path.join(os.path.dirname(__file__), "..", "models", "guppy_classifier_v1.pth")
+HF_HEALTH_MODEL_ID = os.getenv("HF_HEALTH_MODEL_ID", "").strip()
+HF_TOKEN = os.getenv("HF_TOKEN", "").strip() or None
 
 class GuppyHealthCNN(nn.Module):
     def __init__(self, num_classes=len(GUPPY_HEALTH_CLASSES)):
@@ -43,7 +45,9 @@ class InferenceEngine:
     def __init__(self):
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.is_model_loaded = False
+        self.backend_type = None  # "local_cnn" | "huggingface"
         self.model = None
+        self.hf_pipeline = None
 
         self.transform = transforms.Compose([
             transforms.Resize((224, 224)),
@@ -53,7 +57,16 @@ class InferenceEngine:
 
         self._load_model()
 
+    def _map_hf_label(self, raw_label: str) -> str:
+        upper = raw_label.upper()
+        if any(k in upper for k in ["HEALTHY", "SEHAT", "NORMAL"]):
+            return "HEALTHY"
+        if any(k in upper for k in ["SICK", "SAKIT", "DISEASE", "ROT", "ICH", "SPOT", "FUNGUS", "VELVET", "DROPSY"]):
+            return "SICK"
+        return "UNCERTAIN"
+
     def _load_model(self):
+        # Priority 1: Local trained PyTorch .pth weights
         if os.path.exists(MODEL_PATH):
             try:
                 self.model = GuppyHealthCNN()
@@ -62,24 +75,41 @@ class InferenceEngine:
                 self.model.to(self.device)
                 self.model.eval()
                 self.is_model_loaded = True
+                self.backend_type = "local_cnn"
+                return
             except Exception as e:
-                print(f"[Warning] Failed loading model: {e}")
-                self.is_model_loaded = False
-        else:
-            self.is_model_loaded = False
+                print(f"[Warning] Failed loading local model: {e}")
+
+        # Priority 2: Hugging Face Hub image-classification model via HF_HEALTH_MODEL_ID
+        if HF_HEALTH_MODEL_ID:
+            try:
+                from transformers import pipeline
+                self.hf_pipeline = pipeline(
+                    "image-classification",
+                    model=HF_HEALTH_MODEL_ID,
+                    token=HF_TOKEN,
+                    device=0 if torch.cuda.is_available() else -1,
+                )
+                self.is_model_loaded = True
+                self.backend_type = "huggingface"
+                return
+            except Exception as e:
+                print(f"[Warning] Failed loading Hugging Face model '{HF_HEALTH_MODEL_ID}': {e}")
+
+        self.is_model_loaded = False
 
     def predict(self, image_bytes: bytes) -> dict:
         """
-        Runs real PyTorch inference if weights exist.
-        If model weights are not yet trained/available, returns honest UNCONFIGURED status
-        WITHOUT faking predictions or confidence scores.
+        Runs real PyTorch or Hugging Face inference if configured.
+        If neither local weights nor HF_HEALTH_MODEL_ID is configured, returns honest
+        MODEL_UNCONFIGURED status WITHOUT faking predictions or confidence scores.
         """
         if not self.is_model_loaded:
             return {
                 "status": "MODEL_UNCONFIGURED",
                 "is_model_loaded": False,
                 "message": (
-                    "Model AI Guppy Health Detection belum dilatih dengan dataset bobot final (.pth). "
+                    "Model AI Guppy Health Detection belum dikonfigurasi (file .pth tidak ditemukan dan HF_HEALTH_MODEL_ID kosong). "
                     "Sesuai prinsip transparansi, sistem tidak menghasilkan skor acak atau diagnosa palsu."
                 ),
                 "model_version": "guppy-cnn-v1.0 (uninitialized)",
@@ -88,6 +118,27 @@ class InferenceEngine:
 
         try:
             image = Image.open(io.BytesIO(image_bytes)).convert("RGB")
+
+            if self.backend_type == "huggingface" and self.hf_pipeline is not None:
+                preds = self.hf_pipeline(image)
+                top = preds[0]
+                raw_label = str(top["label"])
+                pred_class = self._map_hf_label(raw_label)
+                confidence = float(top["score"])
+                return {
+                    "status": "SUCCESS",
+                    "is_model_loaded": True,
+                    "predicted_class": pred_class,
+                    "confidence_score": round(confidence, 4),
+                    "detected_symptoms": f"Klasifikasi Hugging Face ({HF_HEALTH_MODEL_ID}): {raw_label}",
+                    "recommendations": CLASS_RECOMMENDATIONS.get(pred_class, "Pantau kondisi ikan dan kualitas air."),
+                    "model_version": f"hf:{HF_HEALTH_MODEL_ID}",
+                    "disclaimer": (
+                        "Hasil analisis berbasis computer vision merupakan skrining visual awal "
+                        "dan bukan pengganti diagnosa definitif dokter hewan atau praktisi perikanan."
+                    ),
+                }
+
             tensor = self.transform(image).unsqueeze(0).to(self.device)
 
             with torch.no_grad():

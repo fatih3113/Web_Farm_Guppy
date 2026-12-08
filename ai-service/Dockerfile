@@ -35,7 +35,9 @@ RUN pip install --no-cache-dir \
     numpy==1.26.4 \
     pillow==10.2.0 \
     "opencv-python-headless==4.9.0.80" \
-    scikit-learn==1.4.1.post1
+    scikit-learn==1.4.1.post1 \
+    huggingface-hub==0.23.2 \
+    transformers==4.40.2
 
 # ─────────────────────────────────────────────
 # Copy application code

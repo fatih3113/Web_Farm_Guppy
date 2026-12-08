@@ -35,6 +35,8 @@ services:
     restart: unless-stopped
     environment:
       <<: *common-env
+      HF_HEALTH_MODEL_ID: ${HF_HEALTH_MODEL_ID:-}
+      HF_TOKEN: ${HF_TOKEN:-}
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgrespassword}
       POSTGRES_DB: ${POSTGRES_DB:-guppyhub}
@@ -61,6 +63,8 @@ services:
     command: redis-server --appendonly yes
     environment:
       <<: *common-env
+      HF_HEALTH_MODEL_ID: ${HF_HEALTH_MODEL_ID:-}
+      HF_TOKEN: ${HF_TOKEN:-}
     ports:
       - "${REDIS_PORT:-6379}:6379"
     volumes:
@@ -88,6 +92,8 @@ services:
       - .env
     environment:
       <<: *common-env
+      HF_HEALTH_MODEL_ID: ${HF_HEALTH_MODEL_ID:-}
+      HF_TOKEN: ${HF_TOKEN:-}
       NODE_ENV: production
       PORT: 4000
       DATABASE_URL: "postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgrespassword}@postgres:5432/${POSTGRES_DB:-guppyhub}?schema=public"
@@ -126,6 +132,8 @@ services:
     restart: unless-stopped
     environment:
       <<: *common-env
+      HF_HEALTH_MODEL_ID: ${HF_HEALTH_MODEL_ID:-}
+      HF_TOKEN: ${HF_TOKEN:-}
     ports:
       - "${AI_PORT:-8000}:8000"
     volumes:
@@ -155,6 +163,8 @@ services:
     restart: unless-stopped
     environment:
       <<: *common-env
+      HF_HEALTH_MODEL_ID: ${HF_HEALTH_MODEL_ID:-}
+      HF_TOKEN: ${HF_TOKEN:-}
     ports:
       - "${FRONTEND_PORT:-80}:80"
     depends_on:
