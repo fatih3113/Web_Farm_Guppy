@@ -128,6 +128,12 @@ export const CustomerNavbar: React.FC<NavbarProps> = ({ cartCount: propCartCount
                   to="/orders"
                   className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-abyss/15 text-xs font-semibold text-abyss hover:border-abyss"
                 >
+                  Pesanan
+                </Link>
+                <Link
+                  to="/profile"
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-abyss/15 text-xs font-semibold text-abyss hover:border-abyss"
+                >
                   <UserIcon className="w-4 h-4 text-coral" />
                   {user?.fullName?.split(' ')[0]}
                 </Link>
@@ -205,8 +211,14 @@ export const CustomerNavbar: React.FC<NavbarProps> = ({ cartCount: propCartCount
                   to="/orders"
                   className="flex items-center gap-2 px-4 py-3 rounded-xl border border-abyss/15 text-abyss text-sm font-semibold"
                 >
+                  Pesanan Saya
+                </Link>
+                <Link
+                  to="/profile"
+                  className="flex items-center gap-2 px-4 py-3 rounded-xl border border-abyss/15 text-abyss text-sm font-semibold"
+                >
                   <UserIcon className="w-4 h-4 text-coral" />
-                  Pesanan Saya ({user?.fullName?.split(' ')[0]})
+                  Profil &amp; Alamat ({user?.fullName?.split(' ')[0]})
                 </Link>
                 <button
                   onClick={handleLogout}

@@ -29,7 +29,22 @@ export const AiHealthCheckPage: React.FC<AiHealthCheckPageProps> = ({
   const [analyzing, setAnalyzing] = useState(false);
   const [healthResult, setHealthResult] = useState<any | null>(null);
   const [countResult, setCountResult] = useState<any | null>(null);
+  const [history, setHistory] = useState<any[]>([]);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const loadHistory = async () => {
+    if (!isAuthenticated) return;
+    try {
+      const res = await api.get('/ai/guppy-health/history');
+      setHistory(res.data || []);
+    } catch {
+      // ignore silently if offline or unauthorized
+    }
+  };
+
+  useEffect(() => {
+    loadHistory();
+  }, [isAuthenticated]);
 
   useEffect(() => {
     if (location.pathname === '/ai-counter') {
@@ -78,6 +93,7 @@ export const AiHealthCheckPage: React.FC<AiHealthCheckPageProps> = ({
           headers: { 'Content-Type': 'multipart/form-data' },
         });
         setHealthResult(res.data);
+        await loadHistory();
       } else {
         const res = await api.post(`/ai/fish-counter/count?sensitivity=${sensitivity}`, formData, {
           headers: { 'Content-Type': 'multipart/form-data' },
@@ -377,6 +393,55 @@ export const AiHealthCheckPage: React.FC<AiHealthCheckPageProps> = ({
             </div>
           )}
         </div>
+
+        {/* Customer AI Health Analysis History */}
+        {mode === 'health' && isAuthenticated && history.length > 0 && (
+          <section className="mt-10 bg-pearl-surface rounded-2xl border border-abyss/15 p-6 sm:p-8 space-y-5">
+            <div className="pb-4 border-b border-abyss/15 flex items-center justify-between">
+              <div>
+                <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-coral">
+                  Riwayat Pemeriksaan
+                </div>
+                <h2 className="font-heading font-bold text-lg text-abyss mt-0.5">
+                  Catatan Analisis Kesehatan Ikan Anda
+                </h2>
+              </div>
+              <span className="text-xs font-bold text-abyss-muted">{history.length} Catatan</span>
+            </div>
+
+            <div className="space-y-3">
+              {history.slice(0, 8).map((item: any) => (
+                <div
+                  key={item.id}
+                  className="p-4 rounded-xl bg-pearl border border-abyss/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                >
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="px-2.5 py-0.5 rounded bg-abyss text-white text-[10px] font-bold uppercase">
+                        {item.predictedClass}
+                      </span>
+                      <span className="text-xs font-bold text-abyss">
+                        {item.isRealInference
+                          ? `Skor ${(Number(item.confidenceScore) * 100).toFixed(1)}%`
+                          : 'Model Belum Aktif'}
+                      </span>
+                    </div>
+                    <p className="text-xs text-abyss-muted line-clamp-2">{item.detectedSymptoms}</p>
+                  </div>
+                  <div className="text-[11px] text-abyss-muted whitespace-nowrap">
+                    {new Date(item.createdAt).toLocaleDateString('id-ID', {
+                      day: 'numeric',
+                      month: 'short',
+                      year: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
       </main>
     </div>
   );

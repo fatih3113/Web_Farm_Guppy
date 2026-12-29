@@ -7,6 +7,7 @@ import { CartPage } from './pages/customer/CartPage';
 import { CheckoutPage } from './pages/customer/CheckoutPage';
 import { OrderDetailPage } from './pages/customer/OrderDetailPage';
 import { MyOrdersPage } from './pages/customer/MyOrdersPage';
+import { ProfilePage } from './pages/customer/ProfilePage';
 import { GuppyCarePage } from './pages/customer/GuppyCarePage';
 import { AiHealthCheckPage } from './pages/ai/AiHealthCheckPage';
 import { LoginPage } from './pages/auth/LoginPage';
@@ -35,6 +36,7 @@ export const App: React.FC = () => {
         <Route path="/checkout" element={<CheckoutPage />} />
         <Route path="/orders" element={<MyOrdersPage />} />
         <Route path="/orders/:id" element={<OrderDetailPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
         <Route path="/guppy-care" element={<GuppyCarePage />} />
         <Route path="/ai-health" element={<AiHealthCheckPage defaultMode="health" />} />
         <Route path="/ai-counter" element={<AiHealthCheckPage defaultMode="counter" />} />

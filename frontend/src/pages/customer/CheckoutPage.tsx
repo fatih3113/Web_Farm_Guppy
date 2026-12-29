@@ -14,6 +14,8 @@ export const CheckoutPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [shippingMethods, setShippingMethods] = useState<any[]>([]);
+  const [savedAddresses, setSavedAddresses] = useState<any[]>([]);
+  const [selectedAddressId, setSelectedAddressId] = useState<string>('');
 
   // Checkout Form State
   const [form, setForm] = useState({
@@ -41,9 +43,10 @@ export const CheckoutPage: React.FC = () => {
 
     const initData = async () => {
       try {
-        const [cartRes, methodsRes] = await Promise.all([
+        const [cartRes, methodsRes, addressesRes] = await Promise.all([
           api.get('/cart'),
           api.get('/shipping/methods'),
+          api.get('/users/me/addresses').catch(() => ({ data: [] })),
         ]);
 
         setCart(cartRes.data);
@@ -55,6 +58,24 @@ export const CheckoutPage: React.FC = () => {
         setShippingMethods(methodsRes.data || []);
         if (methodsRes.data.length > 0) {
           setForm((prev) => ({ ...prev, shippingMethodId: methodsRes.data[0].id }));
+        }
+
+        const addrList = addressesRes.data || [];
+        setSavedAddresses(addrList);
+        const defaultAddr = addrList.find((a: any) => a.isDefault) || addrList[0];
+        if (defaultAddr) {
+          setSelectedAddressId(defaultAddr.id);
+          setForm((prev) => ({
+            ...prev,
+            recipientName: defaultAddr.recipientName,
+            phone: defaultAddr.phone,
+            province: defaultAddr.province,
+            city: defaultAddr.city,
+            district: defaultAddr.district,
+            subDistrict: defaultAddr.subDistrict,
+            postalCode: defaultAddr.postalCode,
+            fullAddress: defaultAddr.fullAddress,
+          }));
         }
       } catch (err) {
         console.error('Failed to init checkout', err);
@@ -176,6 +197,53 @@ export const CheckoutPage: React.FC = () => {
                 Pastikan nama dan nomor WhatsApp aktif untuk koordinasi serah terima kurir ekspres fauna.
               </p>
             </div>
+
+            {savedAddresses.length > 0 && (
+              <div className="p-4 rounded-xl bg-pearl border border-abyss/15 space-y-2.5">
+                <div className="text-xs font-bold text-abyss">
+                  Pilih dari Buku Alamat Tersimpan
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {savedAddresses.map((addr: any) => (
+                    <button
+                      key={addr.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedAddressId(addr.id);
+                        setForm((prev) => ({
+                          ...prev,
+                          recipientName: addr.recipientName,
+                          phone: addr.phone,
+                          province: addr.province,
+                          city: addr.city,
+                          district: addr.district,
+                          subDistrict: addr.subDistrict,
+                          postalCode: addr.postalCode,
+                          fullAddress: addr.fullAddress,
+                        }));
+                      }}
+                      className={`text-left p-3 rounded-xl border text-xs transition-colors ${
+                        selectedAddressId === addr.id
+                          ? 'border-coral bg-coral-soft/60'
+                          : 'border-abyss/15 bg-pearl-surface hover:border-abyss'
+                      }`}
+                    >
+                      <div className="font-bold text-abyss flex items-center justify-between">
+                        <span>{addr.recipientName}</span>
+                        {addr.isDefault && (
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-abyss text-white">
+                            Utama
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-[11px] text-abyss-muted mt-0.5 truncate">
+                        {addr.city}, {addr.province}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
