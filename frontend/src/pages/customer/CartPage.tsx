@@ -5,7 +5,7 @@ import { Cart } from '../../types';
 import api from '../../services/api';
 import { useAuthStore } from '../../stores/authStore';
 import { useCartStore } from '../../stores/cartStore';
-import { Trash2, Plus, Minus, ArrowRight, ShieldAlert } from 'lucide-react';
+import { Trash2, Plus, Minus, ArrowRight, AlertCircle } from 'lucide-react';
 
 export const CartPage: React.FC = () => {
   const { isAuthenticated } = useAuthStore();
@@ -14,6 +14,7 @@ export const CartPage: React.FC = () => {
   const [cart, setCart] = useState<Cart | null>(null);
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [cartError, setCartError] = useState<string | null>(null);
 
   const fetchCart = async () => {
     if (!isAuthenticated) {
@@ -42,12 +43,13 @@ export const CartPage: React.FC = () => {
   const updateQuantity = async (itemId: string, newQty: number) => {
     if (newQty < 1) return;
     setUpdatingId(itemId);
+    setCartError(null);
     try {
       const res = await api.patch(`/cart/items/${itemId}`, { quantity: newQty });
       setCart(res.data);
       setCartCount(res.data?.totalQuantity || 0);
     } catch (err: any) {
-      alert(err.response?.data?.error || 'Gagal mengubah jumlah');
+      setCartError(err.response?.data?.error || 'Gagal mengubah jumlah ikan.');
     } finally {
       setUpdatingId(null);
     }
@@ -81,9 +83,16 @@ export const CartPage: React.FC = () => {
       <CustomerNavbar cartCount={cart?.totalQuantity || 0} />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-1 w-full">
-        <h1 className="font-heading font-extrabold text-2xl sm:text-3xl text-aquatic-navy mb-8">
+        <h1 className="font-heading font-extrabold text-2xl sm:text-3xl text-abyss mb-8">
           Keranjang Belanja Ikan
         </h1>
+
+        {cartError && (
+          <div className="mb-6 p-4 rounded-xl bg-coral-soft border border-coral/30 text-coral text-xs font-bold flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{cartError}</span>
+          </div>
+        )}
 
         {items.length === 0 ? (
           <div className="bg-white rounded-3xl border border-aquatic-border p-12 text-center max-w-lg mx-auto space-y-4">
@@ -156,7 +165,7 @@ export const CartPage: React.FC = () => {
 
                       <button
                         onClick={() => removeItem(item.id)}
-                        className="text-aquatic-muted hover:text-red-600 transition-colors p-1"
+                        className="text-abyss-muted hover:text-coral transition-colors p-1"
                         title="Hapus"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -197,9 +206,9 @@ export const CartPage: React.FC = () => {
 
               <Link
                 to="/checkout"
-                className="w-full py-3.5 px-4 rounded-xl bg-aquatic-navy text-white hover:bg-aquatic-ocean font-heading font-bold text-xs transition-all flex items-center justify-center gap-2 shadow-md"
+                className="w-full py-3.5 px-4 rounded-xl bg-coral text-white hover:bg-coral-hover font-heading font-bold text-xs transition-colors flex items-center justify-center gap-2"
               >
-                Lanjut ke Pengiriman & Checkout
+                Lanjut ke Pengiriman &amp; Checkout
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>

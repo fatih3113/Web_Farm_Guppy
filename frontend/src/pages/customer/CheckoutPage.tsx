@@ -179,7 +179,7 @@ export const CheckoutPage: React.FC = () => {
         </h1>
 
         {errorMessage && (
-          <div className="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs font-semibold flex items-center gap-2">
+          <div className="mb-6 p-4 rounded-xl bg-coral-soft border border-coral/30 text-coral text-xs font-bold flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 flex-shrink-0" />
             {errorMessage}
           </div>
@@ -352,22 +352,22 @@ export const CheckoutPage: React.FC = () => {
                   Memvalidasi toleransi rute transit oksigen...
                 </div>
               ) : shippingValidation?.isAllowed ? (
-                <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-1">
+                <div className="p-4 rounded-xl bg-abyss-soft border border-abyss/20 text-abyss space-y-1">
                   <div className="flex items-center gap-2 font-bold text-xs">
-                    <CheckCircle className="w-4 h-4 text-emerald-600" />
+                    <CheckCircle className="w-4 h-4 text-coral" />
                     Rute Pengiriman Live Fish Tersedia ({shippingValidation.city})
                   </div>
-                  <p className="text-[11px] text-emerald-800 leading-relaxed">
+                  <p className="text-[11px] text-abyss-muted leading-relaxed">
                     Estimasi tiba: {shippingValidation.estimatedDays}. {shippingValidation.guaranteeNote}
                   </p>
                 </div>
               ) : (
-                <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 space-y-1">
-                  <div className="flex items-center gap-2 font-bold text-xs text-amber-800">
-                    <AlertTriangle className="w-4 h-4 text-amber-600" />
+                <div className="p-4 rounded-xl bg-coral-soft border border-coral/30 text-abyss space-y-1">
+                  <div className="flex items-center gap-2 font-bold text-xs text-coral">
+                    <AlertTriangle className="w-4 h-4 text-coral" />
                     Rute Transit Ikan Hidup Tidak Didukung
                   </div>
-                  <p className="text-[11px] text-amber-800 leading-relaxed">
+                  <p className="text-[11px] text-abyss-muted leading-relaxed">
                     {shippingValidation?.reason}
                   </p>
                 </div>

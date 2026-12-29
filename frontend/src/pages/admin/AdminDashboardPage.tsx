@@ -150,7 +150,7 @@ export const AdminDashboardPage: React.FC = () => {
       setPostCaption(res.data.generatedCaption);
       setPostHashtags(res.data.suggestedHashtags);
     } catch (err) {
-      alert('Gagal menghasilkan caption');
+      setAdminToast({ type: 'error', text: 'Gagal menghasilkan caption AI.' });
     } finally {
       setGeneratingCaption(false);
     }
@@ -158,7 +158,7 @@ export const AdminDashboardPage: React.FC = () => {
 
   const handleSaveSocialPost = async () => {
     if (!postCaption) {
-      alert('Tulis caption terlebih dahulu');
+      setAdminToast({ type: 'error', text: 'Tulis caption terlebih dahulu.' });
       return;
     }
 
@@ -172,12 +172,15 @@ export const AdminDashboardPage: React.FC = () => {
 
       const updatedPosts = await api.get('/social/posts');
       setSocialPosts(updatedPosts.data || []);
-      alert('Postingan / Jadwal berhasil disimpan!');
+      setAdminToast({ type: 'success', text: 'Postingan / Jadwal konten berhasil disimpan.' });
       setPostCaption('');
       setPostHashtags('');
       setScheduleTime('');
     } catch (err: any) {
-      alert(err.response?.data?.error || 'Gagal menyimpan postingan');
+      setAdminToast({
+        type: 'error',
+        text: err.response?.data?.error || 'Gagal menyimpan postingan.',
+      });
     }
   };
 

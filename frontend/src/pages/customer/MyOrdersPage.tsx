@@ -69,12 +69,12 @@ export const MyOrdersPage: React.FC = () => {
                       {ord.orderNumber}
                     </span>
                     <span
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                        ord.status === 'PAID'
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : ord.status === 'PENDING_PAYMENT'
-                          ? 'bg-amber-100 text-amber-800'
-                          : 'bg-blue-100 text-blue-800'
+                      className={`px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase ${
+                        ord.status === 'PAID' || ord.status === 'DELIVERED'
+                          ? 'bg-abyss text-white'
+                          : ord.status === 'PENDING_PAYMENT' || ord.status === 'CANCELLED'
+                          ? 'bg-coral-soft text-coral border border-coral/30'
+                          : 'bg-abyss-soft text-abyss'
                       }`}
                     >
                       {ord.status}

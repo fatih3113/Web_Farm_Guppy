@@ -3,13 +3,14 @@ import { useParams, Link } from 'react-router-dom';
 import { CustomerNavbar } from '../../components/CustomerNavbar';
 import { Order } from '../../types';
 import api from '../../services/api';
-import { CheckCircle2, Clock, Truck, ShieldCheck, ArrowRight, ExternalLink } from 'lucide-react';
+import { CheckCircle2, Clock, Truck, ShieldCheck, ExternalLink, AlertCircle } from 'lucide-react';
 
 export const OrderDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [paying, setPaying] = useState(false);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
 
   const fetchOrder = async () => {
     try {
@@ -28,6 +29,7 @@ export const OrderDetailPage: React.FC = () => {
 
   const handlePayMidtrans = async () => {
     setPaying(true);
+    setPaymentError(null);
     try {
       const res = await api.post(`/payments/create/${order?.id}`);
       const { snapToken, snapUrl } = res.data;
@@ -42,7 +44,7 @@ export const OrderDetailPage: React.FC = () => {
             fetchOrder();
           },
           onError: () => {
-            alert('Pembayaran gagal atau dibatalkan');
+            setPaymentError('Pembayaran gagal atau dibatalkan.');
           },
           onClose: () => {
             fetchOrder();
@@ -52,7 +54,7 @@ export const OrderDetailPage: React.FC = () => {
         window.open(snapUrl, '_blank');
       }
     } catch (err: any) {
-      alert(err.response?.data?.error || 'Gagal memulai sesi pembayaran');
+      setPaymentError(err.response?.data?.error || 'Gagal memulai sesi pembayaran.');
     } finally {
       setPaying(false);
     }
@@ -87,6 +89,12 @@ export const OrderDetailPage: React.FC = () => {
       <CustomerNavbar />
 
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-1 w-full">
+        {paymentError && (
+          <div className="mb-6 p-4 rounded-xl bg-coral-soft border border-coral/30 text-coral text-xs font-bold flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{paymentError}</span>
+          </div>
+        )}
         {/* Header Status Card */}
         <div className="bg-white rounded-3xl border border-aquatic-border p-6 sm:p-8 mb-8 shadow-sm">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-aquatic-border pb-6">
@@ -107,12 +115,12 @@ export const OrderDetailPage: React.FC = () => {
                 Status Pesanan
               </span>
               <span
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase mt-1 ${
-                  order.status === 'PAID'
-                    ? 'bg-emerald-100 text-emerald-800'
-                    : order.status === 'PENDING_PAYMENT'
-                    ? 'bg-amber-100 text-amber-800'
-                    : 'bg-blue-100 text-blue-800'
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold uppercase mt-1 ${
+                  order.status === 'PAID' || order.status === 'DELIVERED'
+                    ? 'bg-abyss text-white'
+                    : order.status === 'PENDING_PAYMENT' || order.status === 'CANCELLED'
+                    ? 'bg-coral-soft text-coral border border-coral/30'
+                    : 'bg-abyss-soft text-abyss'
                 }`}
               >
                 {order.status === 'PENDING_PAYMENT' ? (
@@ -134,7 +142,7 @@ export const OrderDetailPage: React.FC = () => {
               <button
                 onClick={handlePayMidtrans}
                 disabled={paying}
-                className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-aquatic-navy text-white text-xs font-bold hover:bg-aquatic-ocean transition-all shadow-md flex items-center justify-center gap-2"
+                className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-coral text-white text-xs font-bold hover:bg-coral-hover transition-colors flex items-center justify-center gap-2"
               >
                 {paying ? 'Menghubungkan Midtrans...' : 'Bayar Sekarang via Midtrans'}
                 <ExternalLink className="w-3.5 h-3.5" />
