@@ -4,10 +4,12 @@ import { CustomerNavbar } from '../../components/CustomerNavbar';
 import { Cart } from '../../types';
 import api from '../../services/api';
 import { useAuthStore } from '../../stores/authStore';
+import { useCartStore } from '../../stores/cartStore';
 import { Trash2, Plus, Minus, ArrowRight, ShieldAlert } from 'lucide-react';
 
 export const CartPage: React.FC = () => {
   const { isAuthenticated } = useAuthStore();
+  const { setCartCount } = useCartStore();
   const navigate = useNavigate();
   const [cart, setCart] = useState<Cart | null>(null);
   const [loading, setLoading] = useState(true);
@@ -21,6 +23,7 @@ export const CartPage: React.FC = () => {
     try {
       const res = await api.get('/cart');
       setCart(res.data);
+      setCartCount(res.data?.totalQuantity || 0);
     } catch (err) {
       console.error('Failed to load cart', err);
     } finally {
@@ -42,6 +45,7 @@ export const CartPage: React.FC = () => {
     try {
       const res = await api.patch(`/cart/items/${itemId}`, { quantity: newQty });
       setCart(res.data);
+      setCartCount(res.data?.totalQuantity || 0);
     } catch (err: any) {
       alert(err.response?.data?.error || 'Gagal mengubah jumlah');
     } finally {
@@ -53,6 +57,7 @@ export const CartPage: React.FC = () => {
     try {
       const res = await api.delete(`/cart/items/${itemId}`);
       setCart(res.data);
+      setCartCount(res.data?.totalQuantity || 0);
     } catch (err) {
       console.error('Failed to delete item', err);
     }

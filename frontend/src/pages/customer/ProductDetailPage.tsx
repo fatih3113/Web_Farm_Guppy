@@ -4,12 +4,14 @@ import { CustomerNavbar } from '../../components/CustomerNavbar';
 import { Product } from '../../types';
 import api from '../../services/api';
 import { useAuthStore } from '../../stores/authStore';
+import { useCartStore } from '../../stores/cartStore';
 import { ShieldCheck, Package, Droplets, ArrowLeft, ShoppingBag, CheckCircle } from 'lucide-react';
 
 export const ProductDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { isAuthenticated } = useAuthStore();
+  const { fetchCartCount } = useCartStore();
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState<string>('');
@@ -46,6 +48,7 @@ export const ProductDetailPage: React.FC = () => {
         productId: product?.id,
         quantity: 1,
       });
+      await fetchCartCount(true);
       setAlertMsg({ type: 'success', text: 'Ikan berhasil ditambahkan ke keranjang belanja!' });
     } catch (err: any) {
       setAlertMsg({

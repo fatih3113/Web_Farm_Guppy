@@ -1,22 +1,62 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
+import { useCartStore } from '../stores/cartStore';
 import { GuppyLogo } from './GuppyLogo';
-import { ShoppingBag, User as UserIcon, LogOut, LayoutDashboard, Activity } from 'lucide-react';
+import {
+  ShoppingBag,
+  User as UserIcon,
+  LogOut,
+  LayoutDashboard,
+  Activity,
+  Menu,
+  X,
+} from 'lucide-react';
 
 interface NavbarProps {
   cartCount?: number;
 }
 
-export const CustomerNavbar: React.FC<NavbarProps> = ({ cartCount = 0 }) => {
+export const CustomerNavbar: React.FC<NavbarProps> = ({ cartCount: propCartCount }) => {
   const { user, isAuthenticated, logout } = useAuthStore();
+  const { cartCount: storeCartCount, fetchCartCount, resetCart } = useCartStore();
   const navigate = useNavigate();
   const location = useLocation();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const effectiveCartCount = propCartCount ?? storeCartCount;
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      fetchCartCount();
+    } else {
+      resetCart();
+    }
+  }, [isAuthenticated, fetchCartCount, resetCart]);
+
+  // Close mobile drawer automatically on route change
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
 
   const isActive = (path: string) =>
     location.pathname === path
       ? 'text-coral font-bold border-b-2 border-coral pb-0.5'
       : 'text-abyss hover:text-coral transition-colors';
+
+  const mobileLinkClass = (path: string) =>
+    `block px-4 py-3 rounded-xl text-sm font-semibold transition-colors ${
+      location.pathname === path
+        ? 'bg-coral text-white'
+        : 'text-abyss hover:bg-abyss-soft'
+    }`;
+
+  const handleLogout = () => {
+    logout();
+    resetCart();
+    setMobileMenuOpen(false);
+    navigate('/');
+  };
 
   return (
     <header className="sticky top-0 z-50 bg-pearl-surface border-b border-abyss/15">
@@ -36,7 +76,7 @@ export const CustomerNavbar: React.FC<NavbarProps> = ({ cartCount = 0 }) => {
           </div>
         </Link>
 
-        {/* Navigation Links */}
+        {/* Desktop Navigation Links */}
         <nav className="hidden md:flex items-center gap-8 text-sm font-semibold">
           <Link to="/" className={isActive('/')}>
             Beranda
@@ -57,67 +97,144 @@ export const CustomerNavbar: React.FC<NavbarProps> = ({ cartCount = 0 }) => {
         </nav>
 
         {/* Right CTA Actions */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3">
           <Link
             to="/cart"
             className="relative p-2.5 rounded-lg border border-abyss/15 bg-pearl hover:border-abyss text-abyss transition-colors"
             title="Keranjang Belanja"
           >
             <ShoppingBag className="w-5 h-5" />
-            {cartCount > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 bg-coral text-white text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center">
-                {cartCount}
+            {effectiveCartCount > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 bg-coral text-white text-[11px] font-bold min-w-[20px] h-5 px-1 rounded-full flex items-center justify-center">
+                {effectiveCartCount}
               </span>
             )}
           </Link>
 
-          {isAuthenticated ? (
-            <div className="flex items-center gap-2.5">
-              {user?.role === 'ADMIN' && (
+          {/* Desktop Auth Actions */}
+          <div className="hidden md:flex items-center gap-2.5">
+            {isAuthenticated ? (
+              <>
+                {user?.role === 'ADMIN' && (
+                  <Link
+                    to="/admin"
+                    className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-lg bg-abyss text-white hover:bg-coral transition-colors"
+                  >
+                    <LayoutDashboard className="w-4 h-4" />
+                    Dashboard Admin
+                  </Link>
+                )}
                 <Link
-                  to="/admin"
-                  className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-lg bg-abyss text-white hover:bg-coral transition-colors"
+                  to="/orders"
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-abyss/15 text-xs font-semibold text-abyss hover:border-abyss"
                 >
-                  <LayoutDashboard className="w-4 h-4" />
-                  Dashboard Admin
+                  <UserIcon className="w-4 h-4 text-coral" />
+                  {user?.fullName?.split(' ')[0]}
                 </Link>
-              )}
-              <Link
-                to="/orders"
-                className="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-lg border border-abyss/15 text-xs font-semibold text-abyss hover:border-abyss"
-              >
-                <UserIcon className="w-4 h-4 text-coral" />
-                {user?.fullName?.split(' ')[0]}
-              </Link>
-              <button
-                onClick={() => {
-                  logout();
-                  navigate('/');
-                }}
-                className="p-2 text-abyss-muted hover:text-coral transition-colors"
-                title="Keluar"
-              >
-                <LogOut className="w-4 h-4" />
-              </button>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2">
-              <Link
-                to="/login"
-                className="px-4 py-2 text-xs font-bold rounded-lg border border-abyss/20 text-abyss hover:bg-abyss-soft transition-colors"
-              >
-                Masuk
-              </Link>
-              <Link
-                to="/register"
-                className="px-4 py-2 text-xs font-bold rounded-lg bg-coral text-white hover:bg-coral-hover transition-colors"
-              >
-                Daftar
-              </Link>
-            </div>
-          )}
+                <button
+                  onClick={handleLogout}
+                  className="p-2 text-abyss-muted hover:text-coral transition-colors"
+                  title="Keluar"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="px-4 py-2 text-xs font-bold rounded-lg border border-abyss/20 text-abyss hover:bg-abyss-soft transition-colors"
+                >
+                  Masuk
+                </Link>
+                <Link
+                  to="/register"
+                  className="px-4 py-2 text-xs font-bold rounded-lg bg-coral text-white hover:bg-coral-hover transition-colors"
+                >
+                  Daftar
+                </Link>
+              </>
+            )}
+          </div>
+
+          {/* Mobile Hamburger Button */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="md:hidden p-2.5 rounded-lg border border-abyss/15 bg-pearl text-abyss hover:border-abyss transition-colors"
+            aria-label={mobileMenuOpen ? 'Tutup Menu' : 'Buka Menu'}
+            aria-expanded={mobileMenuOpen}
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
         </div>
       </div>
+
+      {/* Mobile Navigation Drawer */}
+      {mobileMenuOpen && (
+        <div className="md:hidden border-t border-abyss/15 bg-pearl-surface px-4 py-4 space-y-2">
+          <Link to="/" className={mobileLinkClass('/')}>
+            Beranda
+          </Link>
+          <Link to="/catalog" className={mobileLinkClass('/catalog')}>
+            Katalog Ikan
+          </Link>
+          <Link to="/ai-health" className={mobileLinkClass('/ai-health')}>
+            Cek Kesehatan AI
+          </Link>
+          <Link to="/ai-counter" className={mobileLinkClass('/ai-counter')}>
+            Hitung Ikan AI
+          </Link>
+          <Link to="/guppy-care" className={mobileLinkClass('/guppy-care')}>
+            Perawatan &amp; DOA
+          </Link>
+
+          <div className="pt-3 mt-3 border-t border-abyss/15 space-y-2">
+            {isAuthenticated ? (
+              <>
+                {user?.role === 'ADMIN' && (
+                  <Link
+                    to="/admin"
+                    className="flex items-center gap-2 px-4 py-3 rounded-xl bg-abyss text-white text-sm font-bold"
+                  >
+                    <LayoutDashboard className="w-4 h-4 text-coral" />
+                    Dashboard Admin
+                  </Link>
+                )}
+                <Link
+                  to="/orders"
+                  className="flex items-center gap-2 px-4 py-3 rounded-xl border border-abyss/15 text-abyss text-sm font-semibold"
+                >
+                  <UserIcon className="w-4 h-4 text-coral" />
+                  Pesanan Saya ({user?.fullName?.split(' ')[0]})
+                </Link>
+                <button
+                  onClick={handleLogout}
+                  className="w-full flex items-center gap-2 px-4 py-3 rounded-xl bg-coral-soft text-coral text-sm font-bold"
+                >
+                  <LogOut className="w-4 h-4" />
+                  Keluar
+                </button>
+              </>
+            ) : (
+              <div className="grid grid-cols-2 gap-2.5 pt-1">
+                <Link
+                  to="/login"
+                  className="text-center py-3 rounded-xl border border-abyss/20 text-abyss text-sm font-bold"
+                >
+                  Masuk
+                </Link>
+                <Link
+                  to="/register"
+                  className="text-center py-3 rounded-xl bg-coral text-white text-sm font-bold"
+                >
+                  Daftar
+                </Link>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </header>
   );
 };
